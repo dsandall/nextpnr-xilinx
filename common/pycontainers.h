@@ -72,9 +72,13 @@ template <typename T, typename P, typename value_conv = PythonConversion::pass_t
         }
     }
 
+    // The iterator protocol needs __iter__ (returning self) as well as __next__; Python
+    // 3.12+ rejects an iterator without it ("'BelIterator' object is not iterable").
+    static object iter_self(object self) { return self; }
+
     static void wrap(const char *python_name)
     {
-        class_<wrapped_iter_t>(python_name, no_init).def("__next__", next, P());
+        class_<wrapped_iter_t>(python_name, no_init).def("__next__", next, P()).def("__iter__", iter_self);
     }
 };
 
